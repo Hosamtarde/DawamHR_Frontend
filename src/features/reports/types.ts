@@ -1,0 +1,144 @@
+export const reportKinds = ['attendance', 'leave', 'payroll', 'performance', 'tasks', 'recruitment'] as const
+
+export type ReportKind = (typeof reportKinds)[number]
+
+export const hrOnlyKinds: readonly ReportKind[] = ['payroll', 'recruitment']
+
+export const reportFormats = ['excel', 'pdf'] as const
+
+export type ReportFormat = (typeof reportFormats)[number]
+
+export type CellKind = 'text' | 'number' | 'percent' | 'money' | 'badge'
+
+export type RatingKey = 'excellent' | 'veryGood' | 'good' | 'needsImprovement'
+
+export interface ReportFilters {
+  from: string
+  to: string
+  departmentId?: number
+}
+
+export interface AttendanceRow {
+  employee: string
+  department: string
+  present: number
+  late: number
+  absent: number
+  onLeave: number
+  hours: number
+  rate: number
+}
+
+export interface LeaveRow {
+  employee: string
+  department: string
+  leaveType: string
+  total: number
+  used: number
+  remaining: number
+  usage: number
+}
+
+export interface PayrollRow {
+  employee: string
+  department: string
+  months: number
+  basic: number
+  bonuses: number
+  deductions: number
+  net: number
+}
+
+export interface PerformanceRow {
+  employee: string
+  department: string
+  plan: string
+  score: number
+}
+
+export interface TasksRow {
+  employee: string
+  department: string
+  total: number
+  todo: number
+  progress: number
+  done: number
+  cancelled: number
+  overdue: number
+  rate: number
+}
+
+export interface RecruitmentRow {
+  position: string
+  total: number
+  pending: number
+  shortlisted: number
+  interview: number
+  accepted: number
+  rejected: number
+}
+
+export interface ReportRowMap {
+  attendance: AttendanceRow
+  leave: LeaveRow
+  payroll: PayrollRow
+  performance: PerformanceRow
+  tasks: TasksRow
+  recruitment: RecruitmentRow
+}
+
+export type Keyed<T> = T & { row_id: number }
+
+export type AnyReportRow = Keyed<ReportRowMap[ReportKind]>
+
+export interface ReportColumn {
+  key: string
+  label: string
+  kind: CellKind
+}
+
+export interface SummaryItem {
+  label: string
+  value: number
+  kind?: CellKind
+}
+
+export interface ChartItem {
+  label: string
+  value: number
+}
+
+export interface ReportView {
+  title: string
+  columns: ReportColumn[]
+  summary: SummaryItem[]
+  chartTitle: string
+  chart: ChartItem[]
+  chartMax?: number
+  chartKind: CellKind
+}
+
+export interface DepartmentPulse {
+  departmentId: number
+  department: string
+  employees: number
+  presentToday: number
+  presenceRate: number
+  pendingRequests: number
+  overdueTasks: number
+  pendingReviews: number
+}
+
+export interface DashboardTotals {
+  employees: number
+  presentToday: number
+  pendingRequests: number
+  overdueTasks: number
+  pendingReviews: number
+  newApplications: number | null
+}
+
+export interface DashboardReport {
+  pulse: DepartmentPulse[]
+  totals: DashboardTotals
+}
