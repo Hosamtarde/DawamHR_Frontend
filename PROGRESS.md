@@ -1,9 +1,9 @@
 # NexusHR Frontend — الحالة
 
-## الوضع الآن (آخر تحديث: 2026-12-26)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance، و3.3 payroll، وتنظيف المشروع، ودمج الباك الحقيقي للميزات المنتهية (التفاصيل بعمود "دمج الباك")
+## الوضع الآن (آخر تحديث: 2026-12-29)
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance، و3.3 payroll، و3.4 reports، وتنظيف المشروع، ودمج الباك الحقيقي للميزات المنتهية (التفاصيل بعمود "دمج الباك")
 - 🔄 حسام: —
-- 🔄 بهاء: 3.4 reports
+- 🔄 بهاء: —
 - ⏭️ التالي: بهاء 4.1 dashboard
 
 ## الجدول
@@ -37,7 +37,7 @@
 | 3.1 | feat/recruitment | بهاء | ✅ | 2026-12-24 | ✅ |
 | 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⚠️ الفئات المعطّلة ما بتنعرض، الباك بيرفض `includeInactive` |
 | 3.3 | feat/payroll | بهاء | ✅ | 2026-12-24 | ✅ |
-| 3.4 | feat/reports | بهاء | 🔄 | 2026-12-24 | ⬜ |
+| 3.4 | feat/reports | بهاء | ✅ | 2026-12-29 | ⬜ |
 | 4.1 | feat/dashboard | بهاء | ⬜ | | ⬜ |
 | 4.2 | feat/messages | بهاء | ⬜ | | ⬜ (يحتاج Rocket.Chat) |
 | 4.3 | feat/landing | بهاء | ⬜ | | — |
@@ -172,3 +172,8 @@
 - 2026-12-26 — دمج الباك — payroll: المبالغ نصوص عشرية بتتحوّل لأرقام بـ `api.ts`، و`POST /payroll/generate` بيرجّع قسيمة أو مصفوفة قسائم.
 - 2026-12-26 — دمج الباك — performance: قائمة الخطط بدون `criteria`، ومعايير التعبئة من `GET /performance/plans/:id`، وحذف الفئة بيعطّلها، وإعادة فتح التقييم بتحافظ على الإجابات.
 - 2026-12-26 — دمج الباك — admin: القسم بسجل النشاط هو أول جزء من المسار، وتغيير دورك الشخصي مرفوض (400).
+- 2026-12-29 — feat/reports — شكل ردود تقارير الباك (attendance و leave-balances و payroll و performance و tasks و recruitment) غير موثق بـ API_MAP؛ افترضنا إن كل تقرير بيرجع مصفوفة صفوف بحقول camelCase متل الـ prototype (types.ts)، والملخص والرسم بيتحسبوا بالفرونت (build.ts). لازم يتأكدوا من الباك وقت دمج 3.4
+- 2026-12-29 — feat/reports — GET /reports/dashboard بيرجع { pulse, totals } متل dashboardData بالـ prototype (تخمين)، و totals.newApplications للـ HR فقط
+- 2026-12-29 — feat/reports — تصدير Excel و PDF عبر http.blob مع format=excel أو pdf على نفس مسار التقرير؛ ملفات الـ mock تجريبية (CSV بامتداد xlsx و PDF فاضي) والحقيقية بيعملها الباك
+- 2026-12-29 — feat/reports — ما في مكتبة رسوم بالمشروع: RankedBars مكوّن محلي؛ مركز التقارير بدون رسم حالة المهام (ما في مصدر بيانات)؛ رسم تقرير الرواتب هو أعلى صافي لكل موظف لأن الصفوف لكل موظف
+- 2026-12-29 — feat/reports — تقدير الأداء بيتحسب بالفرونت من الدرجة (ممتاز من 90، جيد جدا من 75، جيد من 60، وغير هيك بحاجة لتحسين)؛ تقريرا المهام والتوظيف بدون تاب وبينفتحوا من بطاقات المركز فقط؛ بيانات mock التقارير مولّدة بأرقام ثابتة وغير مرتبطة بباقي الـ mocks
