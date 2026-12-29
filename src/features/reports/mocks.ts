@@ -313,7 +313,11 @@ function fileResponse(kind: ReportKind, rows: object[], format: ReportFormat, fi
   })
 }
 
-function parseQuery(url: URL) {
+type QueryCheck =
+  | { ok: false; errors: string[] }
+  | { ok: true; filters: ReportFilters; format: 'json' | ReportFormat }
+
+function parseQuery(url: URL): QueryCheck {
   const from = url.searchParams.get('from') ?? ''
   const to = url.searchParams.get('to') ?? ''
   const department = url.searchParams.get('departmentId')
@@ -325,9 +329,9 @@ function parseQuery(url: URL) {
   if (department !== null && !/^\d+$/.test(department)) errors.push('departmentId must be an integer number')
   if (!['json', 'excel', 'pdf'].includes(format)) errors.push('format must be one of the following values: json, excel, pdf')
   if (errors.length === 0 && from > to) errors.push('from must not be after to')
-  if (errors.length > 0) return { errors }
+  if (errors.length > 0) return { ok: false, errors }
   const filters: ReportFilters = { from, to, ...(department ? { departmentId: Number(department) } : {}) }
-  return { filters, format: format as 'json' | ReportFormat }
+  return { ok: true, filters, format: format as 'json' | ReportFormat }
 }
 
 function reportHandler(path: string, kind: ReportKind, roles: Parameters<typeof authenticate>[1]) {
@@ -337,7 +341,7 @@ function reportHandler(path: string, kind: ReportKind, roles: Parameters<typeof 
     if (session instanceof Response) return session
     const url = new URL(request.url)
     const check = parseQuery(url)
-    if ('errors' in check) return fail(400, check.errors, url.pathname)
+    if (!check.ok) return fail(400, check.errors, url.pathname)
     const people = scoped(session.role, session.user_id, check.filters.departmentId)
     const rows = buildRows(kind, people, check.filters)
     if (check.format !== 'json') return fileResponse(kind, rows, check.format, check.filters)
