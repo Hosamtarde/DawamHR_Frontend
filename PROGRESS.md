@@ -1,10 +1,10 @@
 # NexusHR Frontend — الحالة
 
 ## الوضع الآن (آخر تحديث: 2026-12-29)
-- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance، و3.3 payroll، و3.4 reports، وتنظيف المشروع، ودمج الباك الحقيقي للميزات المنتهية (التفاصيل بعمود "دمج الباك")
+- ✅ خلص: مرحلة 0 كاملة (0.0 project-setup، 0.1 avatar-helper، 0.2 ui-kit، 0.3 core-api-auth، 0.4 app-shell، 0.5 shared-components)، و1.1 auth-login، وchore/password-input، و1.2 account، و1.3 notifications، و1.4 employees، و1.5 departments، و2.1 requests، و2.2 leave، و2.3 admin، و2.4 org-chart، و2.5 attendance، و2.6 tasks، و3.1 recruitment، و3.2 performance، و3.3 payroll، و3.4 reports، و4.1 dashboard، وتنظيف المشروع، ودمج الباك الحقيقي للميزات المنتهية (التفاصيل بعمود "دمج الباك")
 - 🔄 حسام: —
 - 🔄 بهاء: —
-- ⏭️ التالي: بهاء 4.1 dashboard
+- ⏭️ التالي: بهاء 4.2 messages
 
 ## الجدول
 
@@ -38,7 +38,7 @@
 | 3.2 | feat/performance | بهاء | ✅ | 2026-12-24 | ⚠️ الفئات المعطّلة ما بتنعرض، الباك بيرفض `includeInactive` |
 | 3.3 | feat/payroll | بهاء | ✅ | 2026-12-24 | ✅ |
 | 3.4 | feat/reports | بهاء | ✅ | 2026-12-29 | ⬜ |
-| 4.1 | feat/dashboard | بهاء | ⬜ | | ⬜ |
+| 4.1 | feat/dashboard | بهاء | ✅ | 2026-12-29 | ⬜ |
 | 4.2 | feat/messages | بهاء | ⬜ | | ⬜ (يحتاج Rocket.Chat) |
 | 4.3 | feat/landing | بهاء | ⬜ | | — |
 | 4.4 | feat/chatbot | بهاء | ⬜ | | واجهة فقط، لا يوجد باك |
@@ -177,3 +177,7 @@
 - 2026-12-29 — feat/reports — تصدير Excel و PDF عبر http.blob مع format=excel أو pdf على نفس مسار التقرير؛ ملفات الـ mock تجريبية (CSV بامتداد xlsx و PDF فاضي) والحقيقية بيعملها الباك
 - 2026-12-29 — feat/reports — ما في مكتبة رسوم بالمشروع: RankedBars مكوّن محلي؛ مركز التقارير بدون رسم حالة المهام (ما في مصدر بيانات)؛ رسم تقرير الرواتب هو أعلى صافي لكل موظف لأن الصفوف لكل موظف
 - 2026-12-29 — feat/reports — تقدير الأداء بيتحسب بالفرونت من الدرجة (ممتاز من 90، جيد جدا من 75، جيد من 60، وغير هيك بحاجة لتحسين)؛ تقريرا المهام والتوظيف بدون تاب وبينفتحوا من بطاقات المركز فقط؛ بيانات mock التقارير مولّدة بأرقام ثابتة وغير مرتبطة بباقي الـ mocks
+- 2026-12-29 — feat/dashboard — لوحة التحكم `/` بصفحة لكل دور حسب `useAuth().role` (HR وmanager وemployee). ما بتسجّل nav (عنصر `/` موجود بالـ shell)، وما إلها api ولا mocks: بتركّب hooks الطلبات والمهام والحضور والإجازات والرواتب والأداء والتوظيف والهيكل التنظيمي وتقرير `GET /reports/dashboard`.
+- 2026-12-29 — feat/dashboard — محذوف عن الـ prototype: الرسم الأسبوعي للحضور (ما في مكتبة رسوم ولا endpoint حضور يومي مجمّع، وبدلها حضور الأقسام بـ RankedBars لـ HR)، زر التعيين الذكي، عدّاد المهارات، والتراجع عن اعتماد الطلب.
+- 2026-12-29 — feat/dashboard — تخمينات لازم تتحقق عند دمج الباك: طلبات "بانتظار القرار" = حالة `pending` من `GET /requests` بدون طلبات المستخدم نفسه، ومهام الفريق بتنحسب من `assignments` (ولو غابت بتنعتبر للفريق)، وحضور الفريق من `GET /attendance` (آخر 100 سجل)، وآخر راتب = أحدث `salary_month`، و`presenceRate` من تقرير الداشبورد بنسبة 0-100، وعتبة الرصيد المنخفض 3 أيام (`lowBalanceDays` بـ `features/dashboard/types.ts`)، و`check_in_time` بصيغة HH:MM أو ISO.
+- 2026-12-29 — feat/dashboard — مقابلات الأسبوع القادم من `GET /recruitment` (أول 100) حسب `interview_at`، ومواعيد التسليم من `GET /tasks`، وهالبانل لـ HR بس. زر الحضور والانصراف بدون توست نجاح (ما في مفتاح ترجمة) وبس توست خطأ.

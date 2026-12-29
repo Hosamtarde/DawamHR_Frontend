@@ -1,12 +1,12 @@
 import { defineFeature } from '@/app/feature'
-import { defineBi } from '@/i18n'
+import { dictionary } from './i18n'
+import { DashboardPage } from './pages/DashboardPage'
 
-export const dictionary = defineBi({})
+const everyone = ['hr_admin', 'manager', 'employee'] as const
 
 export default defineFeature({
   id: 'dashboard',
-  routes: [],
-  access: [],
-  nav: [],
+  routes: [{ path: '/', Component: DashboardPage }],
+  access: [['/', everyone]],
   dictionary,
 })
