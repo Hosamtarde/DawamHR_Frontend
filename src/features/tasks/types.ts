@@ -20,6 +20,15 @@ export interface TaskAssignment {
   completion_percentage: number
 }
 
+export interface TaskAssignee {
+  user_id: number
+  first_name: string
+  last_name: string
+  profile_image: string | null
+  completion_percentage: number
+  assigned_at: string
+}
+
 export interface Task {
   task_id: number
   assigned_by: number
@@ -30,10 +39,14 @@ export interface Task {
   task_priority: TaskPriority
   task_status: TaskStatus
   created_at: string
-  assignments?: TaskAssignment[]
 }
 
-export type TasksList = Paginated<Task>
+export interface TaskWithAssignees extends Task {
+  assignees: TaskAssignee[]
+  progress: number
+}
+
+export type TasksList = Paginated<TaskWithAssignees>
 
 export type TasksQuery = PageParams
 

@@ -28,7 +28,7 @@ import { dictionary } from '../i18n'
 import { useTaskLabels } from '../labels'
 import { useTaskPeople } from '../people'
 import { completionStep, taskStatuses, type TaskStatus } from '../types'
-import { canManageTask, daysLeft, isClosed, isOverdue, progressOf, subtreeOf, todayIso } from '../utils'
+import { assigneeRef, canManageTask, daysLeft, isClosed, isOverdue, progressOf, subtreeOf, todayIso } from '../utils'
 
 const errorStatus = (error: unknown) =>
   typeof error === 'object' && error !== null && 'status' in error && typeof error.status === 'number' ? error.status : undefined
@@ -97,8 +97,7 @@ export default function TaskDetailPage() {
   }
 
   const canManage = canManageTask(task, { role, userId: me }, team)
-  const mine = task.assignments?.find((item) => item.user_id === me)
-  const reports = mine !== undefined || (!task.assignments && role === 'employee')
+  const mine = task.assignees.find((item) => item.user_id === me)
   const saved = setCompletion.data?.task_id === task.task_id ? setCompletion.data.completion_percentage : undefined
   const current = saved ?? mine?.completion_percentage ?? null
   const overall = progressOf(task)
@@ -240,20 +239,16 @@ export default function TaskDetailPage() {
         <Fact label={t('ts.col.deadline')}>
           <p className={cn('tabular text-xl font-semibold', late ? 'text-danger' : 'text-ink-900')}>{formatDate(task.deadline)}</p>
         </Fact>
-        {overall !== null && (
-          <Fact label={t('ts.detail.overall')}>
-            <p className="tabular text-xl font-semibold text-ink-900">{overall}%</p>
-            <Progress className="mt-2" value={overall} label={t('ts.detail.overall')} tone={overall === 100 ? 'success' : 'brand'} />
-          </Fact>
-        )}
-        {task.assignments && (
-          <Fact label={t('ts.card.assignees')}>
-            <div className="flex items-center gap-3">
-              <PersonStack people={task.assignments.map((item) => people.refOf(item.user_id))} />
-              <span className="tabular text-base text-ink-700">{task.assignments.length}</span>
-            </div>
-          </Fact>
-        )}
+        <Fact label={t('ts.detail.overall')}>
+          <p className="tabular text-xl font-semibold text-ink-900">{overall}%</p>
+          <Progress className="mt-2" value={overall} label={t('ts.detail.overall')} tone={overall === 100 ? 'success' : 'brand'} />
+        </Fact>
+        <Fact label={t('ts.card.assignees')}>
+          <div className="flex items-center gap-3">
+            <PersonStack people={task.assignees.map(assigneeRef)} />
+            <span className="tabular text-base text-ink-700">{task.assignees.length}</span>
+          </div>
+        </Fact>
         <Fact label={t('ts.detail.createdBy')}>
           <PersonCell userId={task.assigned_by} name={creator} subtitle={people.positionOf(task.assigned_by)} size="md" />
         </Fact>
@@ -270,22 +265,22 @@ export default function TaskDetailPage() {
                 ]}
               />
             </Panel>
-            {task.assignments && (
+            {task.assignees.length > 0 && (
               <Panel title={t('ts.detail.assigneesProgress')} flush>
                 <ul className="divide-y divide-ink-100">
-                  {task.assignments.map((item) => (
+                  {task.assignees.map((item) => (
                     <li
                       key={item.user_id}
                       className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4', item.user_id === me && 'bg-brand-50/60')}
                     >
                       <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <PersonCell userId={item.user_id} name={people.nameOf(item.user_id)} subtitle={people.positionOf(item.user_id)} size="md" />
+                        <PersonCell {...assigneeRef(item)} subtitle={people.positionOf(item.user_id)} size="md" />
                         {item.user_id === me && <Badge tone="brand">{t('ts.you')}</Badge>}
                       </div>
                       <Progress
                         value={item.completion_percentage}
                         showValue
-                        label={people.nameOf(item.user_id)}
+                        label={fullName(item)}
                         className="w-full sm:w-44"
                         tone={item.completion_percentage === 100 ? 'success' : 'brand'}
                       />
@@ -298,7 +293,7 @@ export default function TaskDetailPage() {
         }
         side={
           <>
-            {reports && (
+            {mine && (
               <Panel title={t('ts.mine.heading')}>
                 <p className="tabular text-4xl font-semibold tracking-tight text-ink-900">{shown === null ? '—' : `${shown}%`}</p>
                 <input

@@ -20,8 +20,6 @@ export const dictionary = defineBi({
   'ts.overdue': ['متأخرة', 'Overdue'],
   'ts.cancelledAt': ['أُلغيت عند {n}%', 'Cancelled at {n}%'],
   'ts.empty.title': ['لا توجد مهام', 'No tasks'],
-  'ts.mine.unknown': ['تعذّر تحديد المهام المسندة إليك', 'Your assigned tasks cannot be identified'],
-  'ts.mine.unknownDesc': ['بيانات المهام لا تتضمن أسماء المكلّفين. تجد كل المهام في القائمة الأخرى.', 'Task data does not include assignees. You can find every task in the other list.'],
   'ts.empty.mine': ['لا توجد مهام مسندة إليك', 'No tasks are assigned to you'],
   'ts.priority.low': ['منخفضة', 'Low'],
   'ts.priority.medium': ['متوسطة', 'Medium'],

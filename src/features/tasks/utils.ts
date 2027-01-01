@@ -1,6 +1,8 @@
+import type { PersonRef } from '@/components/shared/Person'
+import { fullName } from '@/lib/format'
 import type { Tone } from '@/lib/tones'
 import type { Role } from '@/types/auth'
-import type { Task, TaskPriority, TaskStatus } from './types'
+import type { Task, TaskAssignee, TaskPriority, TaskStatus, TaskWithAssignees } from './types'
 
 export const statusKeys = {
   'to-do': 'tstatus.to-do',
@@ -50,12 +52,16 @@ export const isClosed = (task: Pick<Task, 'task_status'>) => task.task_status ==
 
 export const isOverdue = (task: Pick<Task, 'deadline' | 'task_status'>, today: string) => task.deadline < today && !isClosed(task)
 
-export function progressOf(task: Pick<Task, 'assignments'>) {
-  if (!task.assignments) return null
-  if (task.assignments.length === 0) return 0
-  const total = task.assignments.reduce((sum, item) => sum + item.completion_percentage, 0)
-  return Math.round(total / task.assignments.length)
-}
+export const progressOf = (task: Pick<TaskWithAssignees, 'progress'>) => Math.round(task.progress)
+
+export const isAssignedTo = (task: Pick<TaskWithAssignees, 'assignees'>, userId: number) =>
+  task.assignees.some((item) => item.user_id === userId)
+
+export const assigneeRef = (assignee: TaskAssignee): PersonRef => ({
+  userId: assignee.user_id,
+  name: fullName(assignee),
+  src: assignee.profile_image,
+})
 
 export function subtreeOf(rows: readonly { user_id: number; reports_to: number | null }[], rootId: number) {
   const ids = new Set<number>([rootId])
@@ -77,10 +83,9 @@ interface Viewer {
   userId: number
 }
 
-export function canManageTask(task: Pick<Task, 'assigned_by' | 'assignments'>, viewer: Viewer, team: ReadonlySet<number>) {
+export function canManageTask(task: Pick<TaskWithAssignees, 'assigned_by' | 'assignees'>, viewer: Viewer, team: ReadonlySet<number>) {
   if (viewer.role === 'hr_admin') return true
   if (viewer.role !== 'manager') return false
   if (task.assigned_by === viewer.userId) return true
-  if (!task.assignments) return true
-  return task.assignments.some((item) => team.has(item.user_id))
+  return task.assignees.some((item) => team.has(item.user_id))
 }

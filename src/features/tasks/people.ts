@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import type { PersonRef } from '@/components/shared/Person'
 import { useOrgList } from '@/features/org-chart/hooks'
 import type { OrgListRow } from '@/features/org-chart/types'
 import type { Role } from '@/types/auth'
@@ -23,8 +22,6 @@ export function useTaskPeople() {
 
   const positionOf = (userId: number) => byId.get(userId)?.position ?? null
 
-  const refOf = (userId: number): PersonRef => ({ userId, name: nameOf(userId) })
-
   return {
     rows,
     isPending: query.isPending,
@@ -32,6 +29,5 @@ export function useTaskPeople() {
     refetch: query.refetch,
     nameOf,
     positionOf,
-    refOf,
   }
 }
