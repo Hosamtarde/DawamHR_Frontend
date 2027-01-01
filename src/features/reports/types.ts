@@ -87,6 +87,31 @@ export interface ReportRowMap {
   recruitment: RecruitmentRow
 }
 
+export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
+
+export interface ReportRecordMap {
+  attendance: AttendanceRow
+  leave: LeaveRow
+  payroll: PayrollRow
+  performance: PerformanceRow
+  tasks: TasksRow
+  recruitment: RecruitmentRecord
+}
+
+export interface ReportPeriod {
+  from: string
+  to: string
+}
+
+export interface ReportResult<T> {
+  title: string
+  period: ReportPeriod
+  columns: { key: string; label: string; type: 'text' | 'number' | 'money' | 'percent' | 'date'; width?: number }[]
+  summary: { label: string; value: string | number }[]
+  rows: T[]
+  generatedAt: string
+}
+
 export type Keyed<T> = T & { row_id: number }
 
 export type AnyReportRow = Keyed<ReportRowMap[ReportKind]>

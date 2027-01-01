@@ -9,10 +9,12 @@ import type {
   LeaveRow,
   PayrollRow,
   PerformanceRow,
-  RecruitmentRow,
+  RecruitmentRecord,
   ReportFilters,
   ReportFormat,
   ReportKind,
+  ReportPeriod,
+  ReportResult,
   TasksRow,
 } from './types'
 
@@ -202,7 +204,7 @@ function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRow[] {
     .filter((row) => row.total > 0)
 }
 
-function recruitmentRows(filters: ReportFilters): RecruitmentRow[] {
+function recruitmentRows(filters: ReportFilters): RecruitmentRecord[] {
   const positions = [
     text('مطوّر واجهات', 'Frontend developer'),
     text('مطوّر خلفية', 'Backend developer'),
@@ -228,6 +230,7 @@ function recruitmentRows(filters: ReportFilters): RecruitmentRow[] {
       interview,
       accepted,
       rejected,
+      acceptanceRate: round1((accepted / total) * 100),
     }
   })
 }
@@ -248,6 +251,28 @@ function buildRows(kind: ReportKind, people: MockPerson[], filters: ReportFilter
       return recruitmentRows(filters)
   }
 }
+
+const reportTitles: Record<ReportKind, string> = {
+  attendance: 'Attendance Report',
+  leave: 'Leave Balances Report',
+  payroll: 'Payroll Report',
+  performance: 'Performance Review Report',
+  tasks: 'Tasks Report',
+  recruitment: 'Recruitment Report',
+}
+
+const reportOf = <T extends object>(title: string, period: ReportPeriod, rows: T[]): ReportResult<T> => ({
+  title,
+  period,
+  columns: Object.entries(rows[0] ?? {}).map(([key, value]) => ({
+    key,
+    label: key,
+    type: typeof value === 'number' ? 'number' : 'text',
+  })),
+  summary: [{ label: 'Rows', value: rows.length }],
+  rows,
+  generatedAt: new Date().toISOString(),
+})
 
 function dashboardOf(people: MockPerson[], isHr: boolean): DashboardReport {
   const ids = new Set(people.map((person) => person.department_id))
@@ -345,7 +370,7 @@ function reportHandler(path: string, kind: ReportKind, roles: Parameters<typeof 
     const people = scoped(session.role, session.user_id, check.filters.departmentId)
     const rows = buildRows(kind, people, check.filters)
     if (check.format !== 'json') return fileResponse(kind, rows, check.format, check.filters)
-    return ok(rows)
+    return ok(reportOf(reportTitles[kind], { from: check.filters.from, to: check.filters.to }, rows))
   })
 }
 

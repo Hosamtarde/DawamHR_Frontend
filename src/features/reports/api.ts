@@ -1,5 +1,14 @@
 import { http } from '@/lib/http'
-import type { DashboardReport, Keyed, ReportFilters, ReportFormat, ReportKind, ReportRowMap } from './types'
+import type {
+  DashboardReport,
+  Keyed,
+  ReportFilters,
+  ReportFormat,
+  ReportKind,
+  ReportRecordMap,
+  ReportResult,
+  ReportRowMap,
+} from './types'
 
 const paths: Record<ReportKind, string> = {
   attendance: '/reports/attendance',
@@ -8,6 +17,23 @@ const paths: Record<ReportKind, string> = {
   performance: '/reports/performance',
   tasks: '/reports/tasks',
   recruitment: '/reports/recruitment',
+}
+
+const toRow: { [K in ReportKind]: (record: ReportRecordMap[K]) => ReportRowMap[K] } = {
+  attendance: (record) => record,
+  leave: (record) => record,
+  payroll: (record) => record,
+  performance: (record) => record,
+  tasks: (record) => record,
+  recruitment: (record) => ({
+    position: record.position,
+    total: record.total,
+    pending: record.pending,
+    shortlisted: record.shortlisted,
+    interview: record.interview,
+    accepted: record.accepted,
+    rejected: record.rejected,
+  }),
 }
 
 const query = (filters: ReportFilters) => ({
@@ -20,8 +46,8 @@ export const reportsApi = {
   dashboard: () => http.get<DashboardReport>('/reports/dashboard'),
 
   rows: async <K extends ReportKind>(kind: K, filters: ReportFilters): Promise<Keyed<ReportRowMap[K]>[]> => {
-    const rows = await http.get<ReportRowMap[K][]>(paths[kind], query(filters))
-    return rows.map((row, index) => ({ ...row, row_id: index }))
+    const report = await http.get<ReportResult<ReportRecordMap[K]>>(paths[kind], query(filters))
+    return report.rows.map((record, index) => ({ ...toRow[kind](record), row_id: index }))
   },
 
   file: (kind: ReportKind, filters: ReportFilters, format: ReportFormat) =>
