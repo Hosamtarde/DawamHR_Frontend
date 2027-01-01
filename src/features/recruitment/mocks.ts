@@ -81,7 +81,7 @@ const shifted = (value: string) => `${addDays(value.slice(0, 10), shift)}${value
 
 const shiftedLocal = (value: string) => new Date(shifted(value)).toISOString()
 
-const meetingOf = (id: number) => `https://meet.jit.si/nexushr-interview-${id}`
+const meetingOf = (id: number) => `https://meet.jit.si/dawam-interview-${id}`
 
 const seeds: Seed[] = [
   [16, 'سلمى أبو شرخ', 'Salma Abu Sharekh', 'salma.sh@gmail.com', '0598123456', 1, 'pending', '2026-11-12T07:15:00Z'],

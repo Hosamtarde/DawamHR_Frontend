@@ -1,8 +1,9 @@
+import { brand } from '@/config/brand'
 import { defineDict } from './define'
 
 export const common = defineDict(
   {
-    'app.name': 'NexusHR',
+    'app.name': brand.nameAr,
     'app.skip': 'تخطَّ إلى المحتوى',
     'app.offline': 'لا يوجد اتصال بالشبكة. ستبقى البيانات المعروضة كما هي حتى يعود الاتصال.',
 
@@ -197,7 +198,7 @@ export const common = defineDict(
 
   },
   {
-    'app.name': 'NexusHR',
+    'app.name': brand.name,
     'app.skip': 'Skip to content',
     'app.offline': 'You are offline. The data shown stays as it is until the connection returns.',
 

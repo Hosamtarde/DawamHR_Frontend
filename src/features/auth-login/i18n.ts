@@ -1,4 +1,5 @@
-﻿import { defineBi } from '@/i18n'
+﻿import { brand } from '@/config/brand'
+import { defineBi } from '@/i18n'
 
 export const dictionary = defineBi({
   'login.welcome': ['مرحبًا بعودتك', 'Welcome back'],
@@ -13,5 +14,5 @@ export const dictionary = defineBi({
     'We paused sign-in to protect your account. Try again in a minute.',
   ],
   'login.careersLink': ['اطّلع على الوظائف المتاحة وقدّم طلبك', 'See open positions and apply'],
-  'login.footerCopy': ['© {year} NexusHR. جميع الحقوق محفوظة.', '© {year} NexusHR. All rights reserved.'],
+  'login.footerCopy': [`© {year} ${brand.nameAr}. جميع الحقوق محفوظة.`, `© {year} ${brand.name}. All rights reserved.`],
 })
