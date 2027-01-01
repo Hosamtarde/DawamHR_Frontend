@@ -14,7 +14,8 @@ export function defaultRange(): { from: string; to: string } {
 
 export const isValidRange = (from: string, to: string) => Boolean(from) && Boolean(to) && from <= to
 
-export function ratingOf(score: number): RatingKey {
+export function ratingOf(score: number | null): RatingKey {
+  if (score === null) return 'pending'
   if (score >= 90) return 'excellent'
   if (score >= 75) return 'veryGood'
   if (score >= 60) return 'good'

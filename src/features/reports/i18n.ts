@@ -67,6 +67,7 @@ export const dictionary = defineBi({
   'rp.pf.r.veryGood': ['جيد جدًا', 'Very good'],
   'rp.pf.r.good': ['جيد', 'Good'],
   'rp.pf.r.needsImprovement': ['بحاجة لتحسين', 'Needs improvement'],
+  'rp.pf.r.pending': ['معلّق', 'Pending'],
 
   'rp.tk.title': ['تقرير المهام', 'Tasks report'],
   'rp.tk.desc': ['المهام المنجزة والمتأخرة ونسبة الإنجاز لكل موظف.', 'Completed and overdue tasks and completion rate per employee.'],

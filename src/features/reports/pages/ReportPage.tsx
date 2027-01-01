@@ -14,11 +14,12 @@ import { dictionary } from '../i18n'
 import type { AnyReportRow, CellKind, RatingKey, ReportFilters, ReportFormat, ReportKind } from '../types'
 import { cellValue, defaultRange, isValidRange, reportFileName, saveBlob } from '../utils'
 
-const ratingTones: Record<RatingKey, 'success' | 'brand' | 'info' | 'danger'> = {
+const ratingTones: Record<RatingKey, 'success' | 'brand' | 'info' | 'danger' | 'warning'> = {
   excellent: 'success',
   veryGood: 'brand',
   good: 'info',
   needsImprovement: 'danger',
+  pending: 'warning',
 }
 
 function formatValue(kind: CellKind | undefined, value: number) {
@@ -101,7 +102,7 @@ export function ReportPage({ kind }: { kind: ReportKind }) {
       )
     }
     if (cellKind === 'text') return <span className="text-ink-800">{value}</span>
-    return <span className="tabular text-ink-700">{formatValue(cellKind, Number(value))}</span>
+    return <span className="tabular text-ink-700">{value === '' ? '—' : formatValue(cellKind, Number(value))}</span>
   }
 
   const columns = view.columns.map(

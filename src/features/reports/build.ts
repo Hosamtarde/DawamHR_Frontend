@@ -57,6 +57,8 @@ export function useRatingLabel() {
         return t('rp.pf.r.good')
       case 'needsImprovement':
         return t('rp.pf.r.needsImprovement')
+      case 'pending':
+        return t('rp.pf.r.pending')
     }
   }
 }
@@ -165,7 +167,7 @@ export function useReportView(kind: ReportKind, rows: readonly AnyReportRow[] | 
           ],
           summary: [
             { label: t('rp.pf.s.reviews'), value: data.length, kind: 'number' },
-            { label: t('rp.pf.s.average'), value: average(data.map((row) => row.score)), kind: 'number' },
+            { label: t('rp.pf.s.average'), value: average(data.flatMap((row) => (row.score === null ? [] : [row.score]))), kind: 'number' },
             { label: t('rp.pf.s.excellent'), value: count('excellent'), kind: 'number' },
             { label: t('rp.pf.s.needs'), value: count('needsImprovement'), kind: 'number' },
           ],

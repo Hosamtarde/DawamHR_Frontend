@@ -10,7 +10,7 @@ export type ReportFormat = (typeof reportFormats)[number]
 
 export type CellKind = 'text' | 'number' | 'percent' | 'money' | 'badge'
 
-export type RatingKey = 'excellent' | 'veryGood' | 'good' | 'needsImprovement'
+export type RatingKey = 'excellent' | 'veryGood' | 'good' | 'needsImprovement' | 'pending'
 
 export interface ReportFilters {
   from: string
@@ -54,7 +54,7 @@ export interface PerformanceRow {
   employee: string
   department: string
   plan: string
-  score: number
+  score: number | null
 }
 
 export interface TasksRow {
@@ -120,13 +120,23 @@ export interface PayrollRecord {
   netSalary: number
 }
 
+export interface PerformanceRecord {
+  employee: string
+  department: string
+  planName: string
+  reviewer: string
+  reviewStatus: string
+  totalScore: number | null
+  finalPercentage: number | null
+}
+
 export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
 
 export interface ReportRecordMap {
   attendance: AttendanceRecord
   leave: LeaveRecord
   payroll: PayrollRecord
-  performance: PerformanceRow
+  performance: PerformanceRecord
   tasks: TasksRow
   recruitment: RecruitmentRecord
 }

@@ -8,7 +8,7 @@ import type {
   DashboardReport,
   LeaveRecord,
   PayrollRecord,
-  PerformanceRow,
+  PerformanceRecord,
   RecruitmentRecord,
   ReportFilters,
   ReportFormat,
@@ -158,16 +158,20 @@ function payrollRows(people: MockPerson[], filters: ReportFilters): PayrollRecor
     .sort((a, b) => b.salaryMonth.localeCompare(a.salaryMonth))
 }
 
-function performanceRows(people: MockPerson[]): PerformanceRow[] {
+function performanceRows(people: MockPerson[]): PerformanceRecord[] {
   return people.flatMap((person) => {
     const random = seeded(person.user_id * 41 + 5)
     if (random() > 0.75) return []
+    const score = person.user_id % 5 === 0 ? null : round1(55 + random() * 42)
     return [
       {
         employee: nameOf(person),
         department: departmentOf(person),
-        plan: text('تقييم الربع الثالث', 'Q3 review'),
-        score: round1(55 + random() * 42),
+        planName: text('تقييم الربع الثالث', 'Q3 review'),
+        reviewer: '—',
+        reviewStatus: score === null ? 'Pending review' : 'Submitted',
+        totalScore: score === null ? null : round2(score / 20),
+        finalPercentage: score,
       },
     ]
   })
