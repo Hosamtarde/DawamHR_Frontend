@@ -71,8 +71,8 @@ export function AppShell() {
       </div>
       <Drawer open={navOpen} onClose={() => setNavOpen(false)} title={t('app.name')} side="start" width="sm" hideHeader panelClassName={sidebarSurface}>
         <div className="flex h-full flex-col">
-          <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/10 px-5">
-            <Logo tone="light" />
+          <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-3">
+            <Logo />
           </div>
           <div className="scrollbar-light flex-1 overflow-y-auto px-3 py-4">
             <SidebarNav onNavigate={() => setNavOpen(false)} />

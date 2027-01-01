@@ -1,5 +1,5 @@
 export { AppShell } from './AppShell'
 export { PageHeader } from './PageHeader'
 export { SectionTabs } from './SectionTabs'
-export { Logo, LogoMark, Wordmark } from './Logo'
+export { Logo } from './Logo'
 export { TileButton, LanguageSwitch, tileClass } from './TopbarParts'
