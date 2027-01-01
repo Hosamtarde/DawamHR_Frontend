@@ -10,18 +10,16 @@ import { useDashboardReport } from '@/features/reports/hooks'
 import { useRequests } from '@/features/requests/hooks'
 import type { HrRequest } from '@/features/requests/types'
 import { useTasks } from '@/features/tasks/hooks'
-import type { TaskWithAssignees } from '@/features/tasks/types'
+import { glance, involves, isOpen, workloadOf } from './tasks'
 import {
   listLimit,
   lowBalanceDays,
-  openTaskStatuses,
   teamLimit,
   upcomingDays,
   type DayPart,
   type ScheduleEvent,
   type TaskGlance,
   type TeamMemberToday,
-  type WorkloadItem,
 } from './types'
 
 interface QueryState {
@@ -58,26 +56,6 @@ const inRange = (value: string, from: string, to: string) => {
 
 export function dayPartOf(hour = new Date().getHours()): DayPart {
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
-}
-
-const isOpen = (task: TaskWithAssignees) => openTaskStatuses.some((status) => status === task.task_status)
-
-const involves = (task: TaskWithAssignees, ids: readonly number[]) =>
-  task.assignees.some((item) => ids.includes(item.user_id))
-
-function glance(task: TaskWithAssignees, ids: readonly number[], today: string): TaskGlance {
-  const rows = task.assignees.filter((item) => ids.includes(item.user_id))
-  const progress = rows.length
-    ? Math.round(rows.reduce((sum, item) => sum + Number(item.completion_percentage), 0) / rows.length)
-    : 0
-  return {
-    taskId: task.task_id,
-    title: task.task_title,
-    deadline: task.deadline,
-    status: task.task_status,
-    progress,
-    overdue: task.deadline.slice(0, 10) < today,
-  }
 }
 
 const byDeadline = (a: TaskGlance, b: TaskGlance) => a.deadline.localeCompare(b.deadline)
@@ -159,14 +137,8 @@ export function useManagerDashboard() {
   const present = members.filter((member) => member.attendance === 'present' || member.attendance === 'late').length
 
   const open = (tasks.data ?? []).filter((task) => isOpen(task) && involves(task, teamIds))
-  const glances = open.map((task) => glance(task, teamIds, today)).sort(byDeadline)
-  const workload = team.map(
-    (person): WorkloadItem => ({
-      userId: person.user_id,
-      name: person.name,
-      open: open.filter((task) => task.assignees.some((item) => item.user_id === person.user_id)).length,
-    }),
-  )
+  const glances = open.map((task) => glance(task, today)).sort(byDeadline)
+  const workload = workloadOf(team, open)
 
   return {
     ...settle([circle, requests, tasks, attendance]),
@@ -194,7 +166,7 @@ export function useEmployeeDashboard() {
 
   const mine = (tasks.data ?? [])
     .filter(isOpen)
-    .map((task) => glance(task, userId === null ? [] : [userId], today))
+    .map((task) => glance(task, today))
     .sort(byDeadline)
   const balance = balances.data?.[0] ?? null
   const payslip = [...(payslips.data?.data ?? [])].sort((a, b) => b.salary_month.localeCompare(a.salary_month))[0] ?? null
