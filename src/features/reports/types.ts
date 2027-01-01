@@ -196,7 +196,6 @@ export interface ReportView {
 }
 
 export interface DepartmentPulse {
-  departmentId: number
   department: string
   employees: number
   presentToday: number
@@ -212,7 +211,6 @@ export interface DashboardTotals {
   pendingRequests: number
   overdueTasks: number
   pendingReviews: number
-  newApplications: number | null
 }
 
 export interface DashboardReport {

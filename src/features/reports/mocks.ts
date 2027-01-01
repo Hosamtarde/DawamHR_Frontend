@@ -5,7 +5,7 @@ import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok } from '@/mocks/utils'
 import type {
   AttendanceRecord,
-  DashboardReport,
+  DepartmentPulse,
   LeaveRecord,
   PayrollRecord,
   PerformanceRecord,
@@ -17,6 +17,7 @@ import type {
   ReportResult,
   TasksRecord,
 } from './types'
+import { toIsoDate } from './utils'
 
 const hr = ['hr_admin'] as const
 const reviewers = ['hr_admin', 'manager'] as const
@@ -272,16 +273,15 @@ const reportOf = <T extends object>(title: string, period: ReportPeriod, rows: T
   generatedAt: new Date().toISOString(),
 })
 
-function dashboardOf(people: MockPerson[], isHr: boolean): DashboardReport {
+function dashboardRows(people: MockPerson[]): DepartmentPulse[] {
   const ids = new Set(people.map((person) => person.department_id))
-  const pulse = mockDepartments
+  return mockDepartments
     .filter((department) => ids.has(department.department_id))
     .map((department) => {
       const members = people.filter((person) => person.department_id === department.department_id)
       const present = members.filter((person) => person.today === 'present' || person.today === 'late').length
       const random = seeded(department.department_id * 13 + 1)
       return {
-        departmentId: department.department_id,
         department: department.department_name,
         employees: members.length,
         presentToday: present,
@@ -292,18 +292,6 @@ function dashboardOf(people: MockPerson[], isHr: boolean): DashboardReport {
       }
     })
     .sort((a, b) => b.employees - a.employees)
-  const total = (pick: (row: (typeof pulse)[number]) => number) => pulse.reduce((sum, row) => sum + pick(row), 0)
-  return {
-    pulse,
-    totals: {
-      employees: total((row) => row.employees),
-      presentToday: total((row) => row.presentToday),
-      pendingRequests: total((row) => row.pendingRequests),
-      overdueTasks: total((row) => row.overdueTasks),
-      pendingReviews: total((row) => row.pendingReviews),
-      newApplications: isHr ? 4 : null,
-    },
-  }
 }
 
 function csvOf(rows: object[]) {
@@ -378,7 +366,8 @@ export const handlers = [
     const session = authenticate(request, reviewers)
     if (session instanceof Response) return session
     const people = scoped(session.role, session.user_id)
-    return ok(dashboardOf(people, session.role === 'hr_admin'))
+    const today = toIsoDate(new Date())
+    return ok(reportOf('Dashboard', { from: today, to: today }, dashboardRows(people)))
   }),
   reportHandler('/reports/attendance', 'attendance', reviewers),
   reportHandler('/reports/leave-balances', 'leave', reviewers),

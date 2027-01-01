@@ -1,6 +1,7 @@
 import { http } from '@/lib/http'
 import type {
   DashboardReport,
+  DepartmentPulse,
   Keyed,
   ReportFilters,
   ReportFormat,
@@ -75,6 +76,21 @@ const toRow: { [K in ReportKind]: (record: ReportRecordMap[K]) => ReportRowMap[K
   }),
 }
 
+function toDashboard(pulse: DepartmentPulse[]): DashboardReport {
+  const total = (key: Exclude<keyof DepartmentPulse, 'department' | 'presenceRate'>) =>
+    pulse.reduce((sum, row) => sum + row[key], 0)
+  return {
+    pulse,
+    totals: {
+      employees: total('employees'),
+      presentToday: total('presentToday'),
+      pendingRequests: total('pendingRequests'),
+      overdueTasks: total('overdueTasks'),
+      pendingReviews: total('pendingReviews'),
+    },
+  }
+}
+
 const query = (filters: ReportFilters) => ({
   from: filters.from,
   to: filters.to,
@@ -82,7 +98,7 @@ const query = (filters: ReportFilters) => ({
 })
 
 export const reportsApi = {
-  dashboard: () => http.get<DashboardReport>('/reports/dashboard'),
+  dashboard: async () => toDashboard((await http.get<ReportResult<DepartmentPulse>>('/reports/dashboard')).rows),
 
   rows: async <K extends ReportKind>(kind: K, filters: ReportFilters): Promise<Keyed<ReportRowMap[K]>[]> => {
     const report = await http.get<ReportResult<ReportRecordMap[K]>>(paths[kind], query(filters))
