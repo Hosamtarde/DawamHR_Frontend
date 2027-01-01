@@ -10,7 +10,7 @@ import { useDashboardReport } from '@/features/reports/hooks'
 import { useRequests } from '@/features/requests/hooks'
 import type { HrRequest } from '@/features/requests/types'
 import { useTasks } from '@/features/tasks/hooks'
-import type { Task } from '@/features/tasks/types'
+import type { TaskWithAssignees } from '@/features/tasks/types'
 import {
   listLimit,
   lowBalanceDays,
@@ -60,13 +60,13 @@ export function dayPartOf(hour = new Date().getHours()): DayPart {
   return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening'
 }
 
-const isOpen = (task: Task) => openTaskStatuses.some((status) => status === task.task_status)
+const isOpen = (task: TaskWithAssignees) => openTaskStatuses.some((status) => status === task.task_status)
 
-const involves = (task: Task, ids: readonly number[]) =>
-  !task.assignments || task.assignments.some((item) => ids.includes(item.user_id))
+const involves = (task: TaskWithAssignees, ids: readonly number[]) =>
+  task.assignees.some((item) => ids.includes(item.user_id))
 
-function glance(task: Task, ids: readonly number[], today: string): TaskGlance {
-  const rows = (task.assignments ?? []).filter((item) => ids.includes(item.user_id))
+function glance(task: TaskWithAssignees, ids: readonly number[], today: string): TaskGlance {
+  const rows = task.assignees.filter((item) => ids.includes(item.user_id))
   const progress = rows.length
     ? Math.round(rows.reduce((sum, item) => sum + Number(item.completion_percentage), 0) / rows.length)
     : 0
@@ -164,7 +164,7 @@ export function useManagerDashboard() {
     (person): WorkloadItem => ({
       userId: person.user_id,
       name: person.name,
-      open: open.filter((task) => (task.assignments ?? []).some((item) => item.user_id === person.user_id)).length,
+      open: open.filter((task) => task.assignees.some((item) => item.user_id === person.user_id)).length,
     }),
   )
 

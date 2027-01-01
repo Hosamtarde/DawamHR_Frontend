@@ -5,6 +5,7 @@ import type {
   TaskAssignment,
   TasksList,
   TasksQuery,
+  TaskWithAssignees,
   UpdateCompletionBody,
   UpdateStatusBody,
   UpdateTaskBody,
@@ -12,7 +13,7 @@ import type {
 
 export const tasksApi = {
   list: (params: TasksQuery) => http.get<TasksList>('/tasks', params),
-  get: (id: number) => http.get<Task>(`/tasks/${id}`),
+  get: (id: number) => http.get<TaskWithAssignees>(`/tasks/${id}`),
   create: (body: CreateTaskBody) => http.post<Task>('/tasks', body),
   update: (id: number, body: UpdateTaskBody) => http.put<Task>(`/tasks/${id}`, body),
   setStatus: (id: number, body: UpdateStatusBody) => http.put<Task>(`/tasks/${id}/status`, body),

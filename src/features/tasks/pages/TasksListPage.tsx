@@ -10,9 +10,8 @@ import { useTaskColumns } from '../components/TaskColumns'
 import { useTasks } from '../hooks'
 import { dictionary } from '../i18n'
 import { useTaskLabels } from '../labels'
-import { useTaskPeople } from '../people'
-import { taskPriorities, taskStatuses, type Task, type TasksMode } from '../types'
-import { todayIso } from '../utils'
+import { taskPriorities, taskStatuses, type TasksMode, type TaskWithAssignees } from '../types'
+import { isAssignedTo, todayIso } from '../utils'
 
 const titleKeys = {
   all: 'ts.all.title',
@@ -24,7 +23,6 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
   const { t } = useI18n(dictionary)
   const { user, role } = useAuth()
   const labels = useTaskLabels()
-  const people = useTaskPeople()
   const query = useTasks()
   const [today] = useState(todayIso)
   const me = user?.user_id ?? -1
@@ -34,15 +32,12 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
     if (!query.data) return undefined
     const source =
       mode === 'mine' && role !== 'employee'
-        ? query.data.filter((task) => task.assignments?.some((item) => item.user_id === me))
+        ? query.data.filter((task) => isAssignedTo(task, me))
         : query.data
     return source.slice().sort((a, b) => a.deadline.localeCompare(b.deadline))
   }, [query.data, mode, me, role])
 
-  const showPeople = query.data?.some((task) => task.assignments) ?? false
-  const unresolved = mode === 'mine' && role !== 'employee' && !showPeople && Boolean(query.data?.length)
-
-  const filters: FilterDef<Task>[] = [
+  const filters: FilterDef<TaskWithAssignees>[] = [
     {
       key: 'status',
       label: t('ts.col.status'),
@@ -65,18 +60,18 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
             label: t('ts.createdBy'),
             allLabel: t('ts.createdAny'),
             options: [{ value: 'me', label: t('ts.createdMe') }],
-            test: (row: Task, value: string) => value !== 'me' || row.assigned_by === me,
+            test: (row: TaskWithAssignees, value: string) => value !== 'me' || row.assigned_by === me,
           },
         ]),
   ]
 
-  const list = useList<Task>({
+  const list = useList<TaskWithAssignees>({
     query: { data: rows, isPending: query.isPending, isError: query.isError, refetch: query.refetch },
     search: (row) => row.task_title,
     filters,
   })
 
-  const columns = useTaskColumns({ refOf: people.refOf, today, showPeople })
+  const columns = useTaskColumns({ today })
 
   const newTask = (
     <ButtonLink to="/tasks/new" icon={Plus}>
@@ -99,8 +94,7 @@ function TasksListPage({ mode }: { mode: TasksMode }) {
         empty={
           <EmptyState
             icon={ListChecks}
-            title={t(unresolved ? 'ts.mine.unknown' : mode === 'mine' ? 'ts.empty.mine' : 'ts.empty.title')}
-            description={unresolved ? t('ts.mine.unknownDesc') : undefined}
+            title={t(mode === 'mine' ? 'ts.empty.mine' : 'ts.empty.title')}
             action={canCreate ? newTask : undefined}
           />
         }

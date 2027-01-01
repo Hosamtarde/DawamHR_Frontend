@@ -1,39 +1,20 @@
-import { PersonStack, type PersonRef } from '@/components/shared/Person'
+import { PersonStack } from '@/components/shared/Person'
 import { Badge, Progress, StatusBadge, type Column } from '@/components/ui'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { formatDate } from '@/lib/format'
 import { dictionary } from '../i18n'
 import { useTaskLabels } from '../labels'
-import type { Task } from '../types'
-import { isOverdue, progressOf } from '../utils'
+import type { TaskWithAssignees } from '../types'
+import { assigneeRef, isOverdue, progressOf } from '../utils'
 
 interface TaskColumnsOptions {
-  refOf: (userId: number) => PersonRef
   today: string
-  showPeople: boolean
 }
 
-export function useTaskColumns({ refOf, today, showPeople }: TaskColumnsOptions): Column<Task>[] {
+export function useTaskColumns({ today }: TaskColumnsOptions): Column<TaskWithAssignees>[] {
   const { t } = useI18n(dictionary)
   const labels = useTaskLabels()
-
-  const assignees: Column<Task> = {
-    key: 'assignees',
-    header: t('ts.col.assignees'),
-    cell: (row) => <PersonStack people={(row.assignments ?? []).map((item) => refOf(item.user_id))} showName />,
-  }
-
-  const progress: Column<Task> = {
-    key: 'progress',
-    header: t('ts.col.progress'),
-    cell: (row) =>
-      row.task_status === 'cancelled' ? (
-        <span className="tabular text-sm text-ink-500">{t('ts.cancelledAt', { n: progressOf(row) ?? 0 })}</span>
-      ) : (
-        <Progress value={progressOf(row) ?? 0} showValue label={row.task_title} className="w-28" />
-      ),
-  }
 
   return [
     {
@@ -47,7 +28,11 @@ export function useTaskColumns({ refOf, today, showPeople }: TaskColumnsOptions)
         </span>
       ),
     },
-    ...(showPeople ? [assignees] : []),
+    {
+      key: 'assignees',
+      header: t('ts.col.assignees'),
+      cell: (row) => <PersonStack people={row.assignees.map(assigneeRef)} showName />,
+    },
     {
       key: 'deadline',
       header: t('ts.col.deadline'),
@@ -72,6 +57,15 @@ export function useTaskColumns({ refOf, today, showPeople }: TaskColumnsOptions)
       mobile: 'aside',
       cell: (row) => <StatusBadge value={labels.statusLabel(row.task_status)} />,
     },
-    ...(showPeople ? [progress] : []),
+    {
+      key: 'progress',
+      header: t('ts.col.progress'),
+      cell: (row) =>
+        row.task_status === 'cancelled' ? (
+          <span className="tabular text-sm text-ink-500">{t('ts.cancelledAt', { n: progressOf(row) })}</span>
+        ) : (
+          <Progress value={progressOf(row)} showValue label={row.task_title} className="w-28" />
+        ),
+    },
   ]
 }
