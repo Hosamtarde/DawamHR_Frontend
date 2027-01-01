@@ -1,5 +1,6 @@
 import logo from '@/assets/dawam-logo.png'
 import logoOnDark from '@/assets/dawam-logo-on-dark.png'
+import logoTransparent from '@/assets/dawam-logo-transparent.png'
 
 export const brand = {
   name: 'Dawam',
@@ -11,4 +12,7 @@ export const brand = {
   logoOnDark,
   logoOnDarkWidth: 954,
   logoOnDarkHeight: 360,
+  logoTransparent,
+  logoTransparentWidth: 954,
+  logoTransparentHeight: 360,
 } as const
