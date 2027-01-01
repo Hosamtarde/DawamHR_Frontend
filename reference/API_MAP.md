@@ -1,4 +1,4 @@
-# NexusHR API Map (contract for the prototype)
+# Dawam API Map (contract for the prototype)
 
 Source of truth: `../backend/src` (read only). Roles: `employee`, `manager`, `hr_admin` (`applicant` exists as an enum value but has no screen).
 All routes need a JWT except `POST /auth/login`, `POST /auth/refresh` and `POST /recruitment/apply`.

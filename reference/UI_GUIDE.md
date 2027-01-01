@@ -1,4 +1,4 @@
-# NexusHR UI guide
+# Dawam UI guide
 
 Reference for rebuilding the prototype by hand. Roles: HR = `hr_admin`, MGR = `manager`, EMP = `employee`. All screens are bilingual (ar RTL / en LTR) and support `?role=` and `?state=loading|empty|error`.
 
