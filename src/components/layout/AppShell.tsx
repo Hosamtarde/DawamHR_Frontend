@@ -8,7 +8,7 @@ import { useMediaQuery, useSidebarCollapsed } from '@/app/shell-state'
 import { Drawer } from '@/components/ui'
 import { AccountMenu } from './AccountMenu'
 import { CommandPalette } from './CommandPalette'
-import { Logo } from './Logo'
+import { LogoOnDark } from './Logo'
 import { Sidebar, SidebarNav, sidebarSurface } from './Sidebar'
 import { Topbar } from './Topbar'
 import { LanguageSwitch } from './TopbarParts'
@@ -71,8 +71,8 @@ export function AppShell() {
       </div>
       <Drawer open={navOpen} onClose={() => setNavOpen(false)} title={t('app.name')} side="start" width="sm" hideHeader panelClassName={sidebarSurface}>
         <div className="flex h-full flex-col">
-          <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-3">
-            <Logo />
+          <div className="flex shrink-0 items-center justify-between border-b border-white/10 py-3 ps-6 pe-5">
+            <LogoOnDark />
           </div>
           <div className="scrollbar-light flex-1 overflow-y-auto px-3 py-4">
             <SidebarNav onNavigate={() => setNavOpen(false)} />

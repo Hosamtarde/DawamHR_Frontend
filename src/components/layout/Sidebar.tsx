@@ -8,7 +8,7 @@ import type { NavItem } from '@/app/feature'
 import { locate, navFor } from '@/app/nav'
 import { setSidebarCollapsed } from '@/app/shell-state'
 import { AccountMenu } from './AccountMenu'
-import { Logo } from './Logo'
+import { LogoOnDark } from './Logo'
 
 export const sidebarSurface =
   'isolate bg-gradient-to-b from-side-700 via-side-800 to-side-950 text-white before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-z-10 before:h-64 before:bg-[radial-gradient(120%_80%_at_50%_-20%,rgb(255_255_255/0.28),transparent_65%)] after:pointer-events-none after:absolute after:inset-x-0 after:top-0 after:-z-10 after:h-72 after:bg-[radial-gradient(rgb(255_255_255/0.09)_1px,transparent_1.2px)] after:bg-[size:18px_18px] after:[mask-image:linear-gradient(to_bottom,black,transparent)]'
@@ -135,8 +135,8 @@ export function Sidebar({ rail }: { rail: boolean }) {
         rail ? 'w-[72px]' : 'w-[264px]',
       )}
     >
-      <div className={cn('flex shrink-0 items-center border-b border-white/10', rail ? 'h-[60px] justify-center' : 'justify-between px-5 py-3')}>
-        <Logo compact={rail} />
+      <div className={cn('flex shrink-0 items-center border-b border-white/10', rail ? 'h-[60px] justify-center' : 'justify-between py-3 ps-6 pe-5')}>
+        <LogoOnDark compact={rail} />
         {!rail && (
           <button
             type="button"
