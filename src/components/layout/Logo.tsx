@@ -23,7 +23,7 @@ export function LogoOnDark({ compact, to = '/', className }: LogoProps & { compa
         alt={brand.name}
         width={brand.logoOnDarkWidth}
         height={brand.logoOnDarkHeight}
-        className={compact ? 'size-10 object-cover object-left' : 'h-10 w-auto'}
+        className={compact ? 'size-10 object-cover object-left' : 'h-15 w-auto'}
       />
     </Link>
   )
