@@ -6,7 +6,7 @@ import { api, fail, latency, ok } from '@/mocks/utils'
 import type {
   AttendanceRecord,
   DashboardReport,
-  LeaveRow,
+  LeaveRecord,
   PayrollRow,
   PerformanceRow,
   RecruitmentRecord,
@@ -111,7 +111,7 @@ function attendanceRows(people: MockPerson[], filters: ReportFilters): Attendanc
   })
 }
 
-function leaveRows(people: MockPerson[]): LeaveRow[] {
+function leaveRows(people: MockPerson[]): LeaveRecord[] {
   const types = [
     { name: text('إجازة سنوية', 'Annual leave'), days: 21 },
     { name: text('إجازة مرضية', 'Sick leave'), days: 14 },
@@ -125,10 +125,10 @@ function leaveRows(people: MockPerson[]): LeaveRow[] {
         employee: nameOf(person),
         department: departmentOf(person),
         leaveType: type.name,
-        total,
-        used,
+        entitled: total,
+        usedDays: used,
         remaining: total - used,
-        usage: round1((used / total) * 100),
+        usageRate: round1((used / total) * 100),
       }
     }),
   )

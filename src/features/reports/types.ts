@@ -98,11 +98,21 @@ export interface AttendanceRecord {
   attendanceRate: number
 }
 
+export interface LeaveRecord {
+  employee: string
+  department: string
+  leaveType: string
+  entitled: number
+  usedDays: number
+  remaining: number
+  usageRate: number
+}
+
 export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
 
 export interface ReportRecordMap {
   attendance: AttendanceRecord
-  leave: LeaveRow
+  leave: LeaveRecord
   payroll: PayrollRow
   performance: PerformanceRow
   tasks: TasksRow
