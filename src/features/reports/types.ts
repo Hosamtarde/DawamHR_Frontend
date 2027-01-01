@@ -10,7 +10,7 @@ export type ReportFormat = (typeof reportFormats)[number]
 
 export type CellKind = 'text' | 'number' | 'percent' | 'money' | 'badge'
 
-export type RatingKey = 'excellent' | 'veryGood' | 'good' | 'needsImprovement'
+export type RatingKey = 'excellent' | 'veryGood' | 'good' | 'needsImprovement' | 'pending'
 
 export interface ReportFilters {
   from: string
@@ -42,10 +42,11 @@ export interface LeaveRow {
 export interface PayrollRow {
   employee: string
   department: string
-  months: number
+  month: string
   basic: number
   bonuses: number
   deductions: number
+  loan: number
   net: number
 }
 
@@ -53,17 +54,15 @@ export interface PerformanceRow {
   employee: string
   department: string
   plan: string
-  score: number
+  score: number | null
 }
 
 export interface TasksRow {
   employee: string
   department: string
   total: number
-  todo: number
   progress: number
   done: number
-  cancelled: number
   overdue: number
   rate: number
 }
@@ -85,6 +84,84 @@ export interface ReportRowMap {
   performance: PerformanceRow
   tasks: TasksRow
   recruitment: RecruitmentRow
+}
+
+export interface AttendanceRecord {
+  employee: string
+  department: string
+  presentDays: number
+  lateDays: number
+  absentDays: number
+  leaveDays: number
+  totalHours: number
+  attendanceRate: number
+}
+
+export interface LeaveRecord {
+  employee: string
+  department: string
+  leaveType: string
+  entitled: number
+  usedDays: number
+  remaining: number
+  usageRate: number
+}
+
+export interface PayrollRecord {
+  employee: string
+  department: string
+  salaryMonth: string
+  basicSalary: number
+  bonuses: number
+  deductions: number
+  loanPortion: number
+  netSalary: number
+}
+
+export interface PerformanceRecord {
+  employee: string
+  department: string
+  planName: string
+  reviewer: string
+  reviewStatus: string
+  totalScore: number | null
+  finalPercentage: number | null
+}
+
+export interface TasksRecord {
+  employee: string
+  department: string
+  totalTasks: number
+  completed: number
+  inProgress: number
+  overdue: number
+  avgCompletion: number
+  completionRate: number
+}
+
+export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
+
+export interface ReportRecordMap {
+  attendance: AttendanceRecord
+  leave: LeaveRecord
+  payroll: PayrollRecord
+  performance: PerformanceRecord
+  tasks: TasksRecord
+  recruitment: RecruitmentRecord
+}
+
+export interface ReportPeriod {
+  from: string
+  to: string
+}
+
+export interface ReportResult<T> {
+  title: string
+  period: ReportPeriod
+  columns: { key: string; label: string; type: 'text' | 'number' | 'money' | 'percent' | 'date'; width?: number }[]
+  summary: { label: string; value: string | number }[]
+  rows: T[]
+  generatedAt: string
 }
 
 export type Keyed<T> = T & { row_id: number }
@@ -119,7 +196,6 @@ export interface ReportView {
 }
 
 export interface DepartmentPulse {
-  departmentId: number
   department: string
   employees: number
   presentToday: number
@@ -135,7 +211,6 @@ export interface DashboardTotals {
   pendingRequests: number
   overdueTasks: number
   pendingReviews: number
-  newApplications: number | null
 }
 
 export interface DashboardReport {

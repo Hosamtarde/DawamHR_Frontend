@@ -4,17 +4,20 @@ import { findDepartment, mockDepartments, mockPeople, type MockPerson } from '@/
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok } from '@/mocks/utils'
 import type {
-  AttendanceRow,
-  DashboardReport,
-  LeaveRow,
-  PayrollRow,
-  PerformanceRow,
-  RecruitmentRow,
+  AttendanceRecord,
+  DepartmentPulse,
+  LeaveRecord,
+  PayrollRecord,
+  PerformanceRecord,
+  RecruitmentRecord,
   ReportFilters,
   ReportFormat,
   ReportKind,
-  TasksRow,
+  ReportPeriod,
+  ReportResult,
+  TasksRecord,
 } from './types'
+import { toIsoDate } from './utils'
 
 const hr = ['hr_admin'] as const
 const reviewers = ['hr_admin', 'manager'] as const
@@ -87,7 +90,7 @@ function seededMonths() {
   })
 }
 
-function attendanceRows(people: MockPerson[], filters: ReportFilters): AttendanceRow[] {
+function attendanceRows(people: MockPerson[], filters: ReportFilters): AttendanceRecord[] {
   const days = workdays(filters.from, filters.to)
   return people.map((person) => {
     const random = seeded(person.user_id * 31 + 7)
@@ -99,17 +102,17 @@ function attendanceRows(people: MockPerson[], filters: ReportFilters): Attendanc
     return {
       employee: nameOf(person),
       department: departmentOf(person),
-      present,
-      late,
-      absent,
-      onLeave,
-      hours: round1((present + late) * (7 + random())),
-      rate: working > 0 ? round1(((present + late) / working) * 100) : 0,
+      presentDays: present,
+      lateDays: late,
+      absentDays: absent,
+      leaveDays: onLeave,
+      totalHours: round1((present + late) * (7 + random())),
+      attendanceRate: working > 0 ? round1(((present + late) / working) * 100) : 0,
     }
   })
 }
 
-function leaveRows(people: MockPerson[]): LeaveRow[] {
+function leaveRows(people: MockPerson[]): LeaveRecord[] {
   const types = [
     { name: text('إجازة سنوية', 'Annual leave'), days: 21 },
     { name: text('إجازة مرضية', 'Sick leave'), days: 14 },
@@ -123,57 +126,59 @@ function leaveRows(people: MockPerson[]): LeaveRow[] {
         employee: nameOf(person),
         department: departmentOf(person),
         leaveType: type.name,
-        total,
-        used,
+        entitled: total,
+        usedDays: used,
         remaining: total - used,
-        usage: round1((used / total) * 100),
+        usageRate: round1((used / total) * 100),
       }
     }),
   )
 }
 
-function payrollRows(people: MockPerson[], filters: ReportFilters): PayrollRow[] {
-  const months = seededMonths().filter((key) => key >= filters.from.slice(0, 7) && key <= filters.to.slice(0, 7))
-  return people
-    .map((person) => {
-      let bonuses = 0
-      let deductions = 0
-      months.forEach((key, index) => {
+function payrollRows(people: MockPerson[], filters: ReportFilters): PayrollRecord[] {
+  const months = seededMonths().filter((key) => `${key}-01` >= filters.from && `${key}-01` <= filters.to)
+  return months
+    .flatMap((key, index) =>
+      people.map((person) => {
         const random = seeded(person.user_id * 17 + Number(key.slice(5, 7)) * 389)
-        if (random() > 0.7) bonuses += Math.round(random() * 5 + 1) * 100
-        if (person.user_id === 5 && index > 0) deductions += 400
-        if (random() > 0.92) deductions += person.basic_salary / 30
-      })
-      const basic = person.basic_salary * months.length
-      return {
-        employee: nameOf(person),
-        department: departmentOf(person),
-        months: months.length,
-        basic: round2(basic),
-        bonuses: round2(bonuses),
-        deductions: round2(deductions),
-        net: round2(basic + bonuses - deductions),
-      }
-    })
-    .filter((row) => row.months > 0)
+        const bonuses = random() > 0.7 ? Math.round(random() * 5 + 1) * 100 : 0
+        const loanPortion = person.user_id === 5 && index > 0 ? 400 : 0
+        const deductions = loanPortion + (random() > 0.92 ? person.basic_salary / 30 : 0)
+        return {
+          employee: nameOf(person),
+          department: departmentOf(person),
+          salaryMonth: key,
+          basicSalary: person.basic_salary,
+          bonuses,
+          deductions: round2(deductions),
+          loanPortion,
+          netSalary: round2(person.basic_salary + bonuses - deductions),
+        }
+      }),
+    )
+    .sort((a, b) => b.salaryMonth.localeCompare(a.salaryMonth))
 }
 
-function performanceRows(people: MockPerson[]): PerformanceRow[] {
+function performanceRows(people: MockPerson[]): PerformanceRecord[] {
   return people.flatMap((person) => {
     const random = seeded(person.user_id * 41 + 5)
     if (random() > 0.75) return []
+    const score = person.user_id % 5 === 0 ? null : round1(55 + random() * 42)
     return [
       {
         employee: nameOf(person),
         department: departmentOf(person),
-        plan: text('تقييم الربع الثالث', 'Q3 review'),
-        score: round1(55 + random() * 42),
+        planName: text('تقييم الربع الثالث', 'Q3 review'),
+        reviewer: '—',
+        reviewStatus: score === null ? 'Pending review' : 'Submitted',
+        totalScore: score === null ? null : round2(score / 20),
+        finalPercentage: score,
       },
     ]
   })
 }
 
-function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRow[] {
+function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRecord[] {
   const days = workdays(filters.from, filters.to)
   return people
     .map((person) => {
@@ -181,28 +186,24 @@ function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRow[] {
       let total = Math.floor(random() * 7)
       if (days < 14) total = Math.floor(total / 2)
       const done = Math.floor(random() * (total + 1))
-      let rest = total - done
-      const cancelled = rest > 0 && random() > 0.8 ? 1 : 0
-      rest -= cancelled
-      const progress = Math.floor(random() * (rest + 1))
-      const todo = rest - progress
-      const overdue = Math.min(todo + progress, random() > 0.7 ? 1 : 0)
+      const inProgress = total - done
+      const overdue = Math.min(inProgress, random() > 0.7 ? 1 : 0)
+      const rate = total > 0 ? round1((done / total) * 100) : 0
       return {
         employee: nameOf(person),
         department: departmentOf(person),
-        total,
-        todo,
-        progress,
-        done,
-        cancelled,
+        totalTasks: total,
+        completed: done,
+        inProgress,
         overdue,
-        rate: total > 0 ? round1((done / total) * 100) : 0,
+        avgCompletion: total > 0 ? round1(((done + inProgress * 0.5) / total) * 100) : 0,
+        completionRate: rate,
       }
     })
-    .filter((row) => row.total > 0)
+    .filter((row) => row.totalTasks > 0)
 }
 
-function recruitmentRows(filters: ReportFilters): RecruitmentRow[] {
+function recruitmentRows(filters: ReportFilters): RecruitmentRecord[] {
   const positions = [
     text('مطوّر واجهات', 'Frontend developer'),
     text('مطوّر خلفية', 'Backend developer'),
@@ -228,6 +229,7 @@ function recruitmentRows(filters: ReportFilters): RecruitmentRow[] {
       interview,
       accepted,
       rejected,
+      acceptanceRate: round1((accepted / total) * 100),
     }
   })
 }
@@ -249,16 +251,37 @@ function buildRows(kind: ReportKind, people: MockPerson[], filters: ReportFilter
   }
 }
 
-function dashboardOf(people: MockPerson[], isHr: boolean): DashboardReport {
+const reportTitles: Record<ReportKind, string> = {
+  attendance: 'Attendance Report',
+  leave: 'Leave Balances Report',
+  payroll: 'Payroll Report',
+  performance: 'Performance Review Report',
+  tasks: 'Tasks Report',
+  recruitment: 'Recruitment Report',
+}
+
+const reportOf = <T extends object>(title: string, period: ReportPeriod, rows: T[]): ReportResult<T> => ({
+  title,
+  period,
+  columns: Object.entries(rows[0] ?? {}).map(([key, value]) => ({
+    key,
+    label: key,
+    type: typeof value === 'number' ? 'number' : 'text',
+  })),
+  summary: [{ label: 'Rows', value: rows.length }],
+  rows,
+  generatedAt: new Date().toISOString(),
+})
+
+function dashboardRows(people: MockPerson[]): DepartmentPulse[] {
   const ids = new Set(people.map((person) => person.department_id))
-  const pulse = mockDepartments
+  return mockDepartments
     .filter((department) => ids.has(department.department_id))
     .map((department) => {
       const members = people.filter((person) => person.department_id === department.department_id)
       const present = members.filter((person) => person.today === 'present' || person.today === 'late').length
       const random = seeded(department.department_id * 13 + 1)
       return {
-        departmentId: department.department_id,
         department: department.department_name,
         employees: members.length,
         presentToday: present,
@@ -269,18 +292,6 @@ function dashboardOf(people: MockPerson[], isHr: boolean): DashboardReport {
       }
     })
     .sort((a, b) => b.employees - a.employees)
-  const total = (pick: (row: (typeof pulse)[number]) => number) => pulse.reduce((sum, row) => sum + pick(row), 0)
-  return {
-    pulse,
-    totals: {
-      employees: total((row) => row.employees),
-      presentToday: total((row) => row.presentToday),
-      pendingRequests: total((row) => row.pendingRequests),
-      overdueTasks: total((row) => row.overdueTasks),
-      pendingReviews: total((row) => row.pendingReviews),
-      newApplications: isHr ? 4 : null,
-    },
-  }
 }
 
 function csvOf(rows: object[]) {
@@ -345,7 +356,7 @@ function reportHandler(path: string, kind: ReportKind, roles: Parameters<typeof 
     const people = scoped(session.role, session.user_id, check.filters.departmentId)
     const rows = buildRows(kind, people, check.filters)
     if (check.format !== 'json') return fileResponse(kind, rows, check.format, check.filters)
-    return ok(rows)
+    return ok(reportOf(reportTitles[kind], { from: check.filters.from, to: check.filters.to }, rows))
   })
 }
 
@@ -355,7 +366,8 @@ export const handlers = [
     const session = authenticate(request, reviewers)
     if (session instanceof Response) return session
     const people = scoped(session.role, session.user_id)
-    return ok(dashboardOf(people, session.role === 'hr_admin'))
+    const today = toIsoDate(new Date())
+    return ok(reportOf('Dashboard', { from: today, to: today }, dashboardRows(people)))
   }),
   reportHandler('/reports/attendance', 'attendance', reviewers),
   reportHandler('/reports/leave-balances', 'leave', reviewers),
