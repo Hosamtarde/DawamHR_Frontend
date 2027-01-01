@@ -20,7 +20,16 @@ const paths: Record<ReportKind, string> = {
 }
 
 const toRow: { [K in ReportKind]: (record: ReportRecordMap[K]) => ReportRowMap[K] } = {
-  attendance: (record) => record,
+  attendance: (record) => ({
+    employee: record.employee,
+    department: record.department,
+    present: record.presentDays,
+    late: record.lateDays,
+    absent: record.absentDays,
+    onLeave: record.leaveDays,
+    hours: record.totalHours,
+    rate: record.attendanceRate,
+  }),
   leave: (record) => record,
   payroll: (record) => record,
   performance: (record) => record,

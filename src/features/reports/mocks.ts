@@ -4,7 +4,7 @@ import { findDepartment, mockDepartments, mockPeople, type MockPerson } from '@/
 import { authenticate } from '@/mocks/session'
 import { api, fail, latency, ok } from '@/mocks/utils'
 import type {
-  AttendanceRow,
+  AttendanceRecord,
   DashboardReport,
   LeaveRow,
   PayrollRow,
@@ -89,7 +89,7 @@ function seededMonths() {
   })
 }
 
-function attendanceRows(people: MockPerson[], filters: ReportFilters): AttendanceRow[] {
+function attendanceRows(people: MockPerson[], filters: ReportFilters): AttendanceRecord[] {
   const days = workdays(filters.from, filters.to)
   return people.map((person) => {
     const random = seeded(person.user_id * 31 + 7)
@@ -101,12 +101,12 @@ function attendanceRows(people: MockPerson[], filters: ReportFilters): Attendanc
     return {
       employee: nameOf(person),
       department: departmentOf(person),
-      present,
-      late,
-      absent,
-      onLeave,
-      hours: round1((present + late) * (7 + random())),
-      rate: working > 0 ? round1(((present + late) / working) * 100) : 0,
+      presentDays: present,
+      lateDays: late,
+      absentDays: absent,
+      leaveDays: onLeave,
+      totalHours: round1((present + late) * (7 + random())),
+      attendanceRate: working > 0 ? round1(((present + late) / working) * 100) : 0,
     }
   })
 }
