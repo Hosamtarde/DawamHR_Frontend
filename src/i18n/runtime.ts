@@ -1,3 +1,5 @@
+import { brand } from '@/config/brand'
+
 export type Lang = 'ar' | 'en'
 export type Dir = 'rtl' | 'ltr'
 export type Localized = { ar: string; en: string }
@@ -23,7 +25,7 @@ export const getLang = () => current
 function applyDocument() {
   document.documentElement.lang = current
   document.documentElement.dir = dirOf(current)
-  document.title = current === 'ar' ? 'NexusHR | إدارة الموارد البشرية' : 'NexusHR | Human Resources Management'
+  document.title = `${brand.name} | ${current === 'ar' ? 'إدارة الموارد البشرية' : 'Human Resources Management'}`
 }
 
 applyDocument()

@@ -135,8 +135,8 @@ export function Sidebar({ rail }: { rail: boolean }) {
         rail ? 'w-[72px]' : 'w-[264px]',
       )}
     >
-      <div className={cn('flex h-[60px] shrink-0 items-center border-b border-white/10', rail ? 'justify-center' : 'justify-between px-5')}>
-        <Logo compact={rail} tone="light" />
+      <div className={cn('flex shrink-0 items-center border-b border-white/10', rail ? 'h-[60px] justify-center' : 'justify-between px-5 py-3')}>
+        <Logo compact={rail} />
         {!rail && (
           <button
             type="button"

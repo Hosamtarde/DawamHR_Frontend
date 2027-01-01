@@ -1,4 +1,4 @@
-# NexusHR Frontend — قواعد الشغل (لـ Claude)
+# Dawam Frontend — قواعد الشغل (لـ Claude)
 
 الريبو: فرونت مستقل. شخصين بيشتغلوا (بهاء وحسام) كل واحد بحسابه ومحادثته. الريبو هو المصدر الوحيد للحقيقة، مش المحادثة.
 
@@ -6,8 +6,9 @@
 - `PLAN.md` الخطة: البرانشات والمسارات والـ endpoints والخطوات.
 - `PROGRESS.md` الحالة: شو خلص، شو شغال، وملاحظات بتهم الثاني.
 - `reference/ui-prototype` التصميم المطلوب (شاشات، tokens، بيانات تجريبية، نصوص عربي/إنجليزي).
+- اسم المنتج صار Dawam (دوام). `reference/ui-prototype` و`reference/AUDIT.md` لسا فيهم الاسم والشعار القديم (أرشيف)، فلا تنسخهم منه: الاسم والشعار من `src/config/brand.ts`.
 - `reference/API_MAP.md` العقد مع الباك، و`reference/openapi.json` مرجع إضافي. الباك الحقيقي مش متوفر، فنشتغل على Mock.
-- `reference/UI_GUIDE.md` و`reference/AUDIT.md` و`reference/NexusHR_UIUX_Notes.md` قواعد وملاحظات التصميم.
+- `reference/UI_GUIDE.md` و`reference/AUDIT.md` و`reference/Dawam_UIUX_Notes.md` قواعد وملاحظات التصميم.
 
 ## مين بينفّذ
 - المنفّذ الافتراضي لأي برانش بهاء. حسام بياخد أي برانش بعد ما يعلن بالديسكورد ويحط 🔄 باسمه بـ `PROGRESS.md`.

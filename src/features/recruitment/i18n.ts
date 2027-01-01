@@ -1,7 +1,8 @@
+import { brand } from '@/config/brand'
 import { defineBi } from '@/i18n'
 
 export const dictionary = defineBi({
-  'rc.careers.title': ['انضم إلى فريق NexusHR', 'Join the NexusHR team'],
+  'rc.careers.title': [`انضم إلى فريق ${brand.nameAr}`, `Join the ${brand.name} team`],
   'rc.careers.desc': ['نبحث عن أشخاص يحبون العمل الجاد والتعلّم. اكتب الوظيفة التي تناسبك وقدّم طلبك في دقيقتين.', 'We look for people who love hard work and learning. Write the role you want and apply in two minutes.'],
   'rc.careers.signIn': ['الدخول إلى النظام', 'Sign in to the system'],
   'rc.careers.formTitle': ['قدّم طلبك', 'Send your application'],
