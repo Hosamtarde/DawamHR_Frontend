@@ -55,7 +55,15 @@ const toRow: { [K in ReportKind]: (record: ReportRecordMap[K]) => ReportRowMap[K
     plan: record.planName,
     score: record.finalPercentage,
   }),
-  tasks: (record) => record,
+  tasks: (record) => ({
+    employee: record.employee,
+    department: record.department,
+    total: record.totalTasks,
+    progress: record.inProgress,
+    done: record.completed,
+    overdue: record.overdue,
+    rate: record.completionRate,
+  }),
   recruitment: (record) => ({
     position: record.position,
     total: record.total,

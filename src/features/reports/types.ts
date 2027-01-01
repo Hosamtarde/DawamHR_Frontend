@@ -61,10 +61,8 @@ export interface TasksRow {
   employee: string
   department: string
   total: number
-  todo: number
   progress: number
   done: number
-  cancelled: number
   overdue: number
   rate: number
 }
@@ -130,6 +128,17 @@ export interface PerformanceRecord {
   finalPercentage: number | null
 }
 
+export interface TasksRecord {
+  employee: string
+  department: string
+  totalTasks: number
+  completed: number
+  inProgress: number
+  overdue: number
+  avgCompletion: number
+  completionRate: number
+}
+
 export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
 
 export interface ReportRecordMap {
@@ -137,7 +146,7 @@ export interface ReportRecordMap {
   leave: LeaveRecord
   payroll: PayrollRecord
   performance: PerformanceRecord
-  tasks: TasksRow
+  tasks: TasksRecord
   recruitment: RecruitmentRecord
 }
 

@@ -15,7 +15,7 @@ import type {
   ReportKind,
   ReportPeriod,
   ReportResult,
-  TasksRow,
+  TasksRecord,
 } from './types'
 
 const hr = ['hr_admin'] as const
@@ -177,7 +177,7 @@ function performanceRows(people: MockPerson[]): PerformanceRecord[] {
   })
 }
 
-function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRow[] {
+function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRecord[] {
   const days = workdays(filters.from, filters.to)
   return people
     .map((person) => {
@@ -185,25 +185,21 @@ function tasksRows(people: MockPerson[], filters: ReportFilters): TasksRow[] {
       let total = Math.floor(random() * 7)
       if (days < 14) total = Math.floor(total / 2)
       const done = Math.floor(random() * (total + 1))
-      let rest = total - done
-      const cancelled = rest > 0 && random() > 0.8 ? 1 : 0
-      rest -= cancelled
-      const progress = Math.floor(random() * (rest + 1))
-      const todo = rest - progress
-      const overdue = Math.min(todo + progress, random() > 0.7 ? 1 : 0)
+      const inProgress = total - done
+      const overdue = Math.min(inProgress, random() > 0.7 ? 1 : 0)
+      const rate = total > 0 ? round1((done / total) * 100) : 0
       return {
         employee: nameOf(person),
         department: departmentOf(person),
-        total,
-        todo,
-        progress,
-        done,
-        cancelled,
+        totalTasks: total,
+        completed: done,
+        inProgress,
         overdue,
-        rate: total > 0 ? round1((done / total) * 100) : 0,
+        avgCompletion: total > 0 ? round1(((done + inProgress * 0.5) / total) * 100) : 0,
+        completionRate: rate,
       }
     })
-    .filter((row) => row.total > 0)
+    .filter((row) => row.totalTasks > 0)
 }
 
 function recruitmentRows(filters: ReportFilters): RecruitmentRecord[] {
