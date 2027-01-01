@@ -4,11 +4,12 @@ import { useAuth } from '@/app/auth/context'
 import { PageHeader } from '@/components/layout'
 import { ListPanel, useList } from '@/components/shared'
 import { Badge, Button, ButtonLink, EmptyState, Field, Input, Panel, Select, Skeleton, useToast, type Column } from '@/components/ui'
+import { useDepartments } from '@/features/departments/hooks'
 import { useI18n } from '@/i18n'
 import { formatMoney, formatNumber } from '@/lib/format'
 import { useRatingLabel, useReportView } from '../build'
 import { RankedBars } from '../components/RankedBars'
-import { useDashboardReport, useDownloadReport, useReportRows } from '../hooks'
+import { useDownloadReport, useReportRows } from '../hooks'
 import { dictionary } from '../i18n'
 import type { AnyReportRow, CellKind, RatingKey, ReportFilters, ReportFormat, ReportKind } from '../types'
 import { cellValue, defaultRange, isValidRange, reportFileName, saveBlob } from '../utils'
@@ -49,7 +50,7 @@ export function ReportPage({ kind }: { kind: ReportKind }) {
     [applied, canFilterDepartment, department],
   )
 
-  const dashboard = useDashboardReport()
+  const departments = useDepartments()
   const query = useReportRows(kind, filters)
   const download = useDownloadReport()
   const view = useReportView(kind, query.data)
@@ -61,7 +62,7 @@ export function ReportPage({ kind }: { kind: ReportKind }) {
 
   const departmentOptions = [
     { value: '', label: t('rp.f.allDepartments') },
-    ...(dashboard.data?.pulse ?? []).map((row) => ({ value: String(row.departmentId), label: row.department })),
+    ...(departments.data ?? []).map((row) => ({ value: String(row.department_id), label: row.department_name })),
   ]
 
   const description = {
