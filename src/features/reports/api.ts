@@ -39,7 +39,16 @@ const toRow: { [K in ReportKind]: (record: ReportRecordMap[K]) => ReportRowMap[K
     remaining: record.remaining,
     usage: record.usageRate,
   }),
-  payroll: (record) => record,
+  payroll: (record) => ({
+    employee: record.employee,
+    department: record.department,
+    month: record.salaryMonth,
+    basic: record.basicSalary,
+    bonuses: record.bonuses,
+    deductions: record.deductions,
+    loan: record.loanPortion,
+    net: record.netSalary,
+  }),
   performance: (record) => record,
   tasks: (record) => record,
   recruitment: (record) => ({

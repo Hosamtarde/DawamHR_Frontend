@@ -122,28 +122,31 @@ export function useReportView(kind: ReportKind, rows: readonly AnyReportRow[] | 
 
       case 'payroll': {
         const data = list as Keyed<PayrollRow>[]
+        const people = new Map<string, ChartItem>()
+        for (const row of data) {
+          const key = JSON.stringify([row.employee, row.department])
+          people.set(key, { label: row.employee, value: (people.get(key)?.value ?? 0) + row.net })
+        }
         return {
           title: t('rp.pay.title'),
           columns: [
             col('employee', t('rp.col.employee')),
             col('department', t('rp.col.department')),
-            col('months', t('rp.col.months'), 'number'),
+            col('month', t('rp.col.month')),
             col('basic', t('rp.col.basic'), 'money'),
             col('bonuses', t('rp.col.bonuses'), 'money'),
             col('deductions', t('rp.col.deductions'), 'money'),
+            col('loan', t('rp.col.loan'), 'money'),
             col('net', t('rp.col.net'), 'money'),
           ],
           summary: [
             { label: t('rp.pay.s.net'), value: sum(data.map((row) => row.net)), kind: 'money' },
             { label: t('rp.pay.s.bonuses'), value: sum(data.map((row) => row.bonuses)), kind: 'money' },
             { label: t('rp.pay.s.deductions'), value: sum(data.map((row) => row.deductions)), kind: 'money' },
-            { label: t('rp.pay.s.employees'), value: data.length, kind: 'number' },
+            { label: t('rp.pay.s.employees'), value: people.size, kind: 'number' },
           ],
           chartTitle: t('rp.pay.chartEmp'),
-          chart: [...data]
-            .sort((a, b) => b.net - a.net)
-            .slice(0, 8)
-            .map((row) => ({ label: row.employee, value: row.net })),
+          chart: [...people.values()].sort((a, b) => b.value - a.value).slice(0, 8),
           chartKind: 'money',
         }
       }

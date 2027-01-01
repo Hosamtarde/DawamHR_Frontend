@@ -42,10 +42,11 @@ export interface LeaveRow {
 export interface PayrollRow {
   employee: string
   department: string
-  months: number
+  month: string
   basic: number
   bonuses: number
   deductions: number
+  loan: number
   net: number
 }
 
@@ -108,12 +109,23 @@ export interface LeaveRecord {
   usageRate: number
 }
 
+export interface PayrollRecord {
+  employee: string
+  department: string
+  salaryMonth: string
+  basicSalary: number
+  bonuses: number
+  deductions: number
+  loanPortion: number
+  netSalary: number
+}
+
 export type RecruitmentRecord = RecruitmentRow & { acceptanceRate: number }
 
 export interface ReportRecordMap {
   attendance: AttendanceRecord
   leave: LeaveRecord
-  payroll: PayrollRow
+  payroll: PayrollRecord
   performance: PerformanceRow
   tasks: TasksRow
   recruitment: RecruitmentRecord

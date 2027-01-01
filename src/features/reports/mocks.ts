@@ -7,7 +7,7 @@ import type {
   AttendanceRecord,
   DashboardReport,
   LeaveRecord,
-  PayrollRow,
+  PayrollRecord,
   PerformanceRow,
   RecruitmentRecord,
   ReportFilters,
@@ -134,30 +134,28 @@ function leaveRows(people: MockPerson[]): LeaveRecord[] {
   )
 }
 
-function payrollRows(people: MockPerson[], filters: ReportFilters): PayrollRow[] {
-  const months = seededMonths().filter((key) => key >= filters.from.slice(0, 7) && key <= filters.to.slice(0, 7))
-  return people
-    .map((person) => {
-      let bonuses = 0
-      let deductions = 0
-      months.forEach((key, index) => {
+function payrollRows(people: MockPerson[], filters: ReportFilters): PayrollRecord[] {
+  const months = seededMonths().filter((key) => `${key}-01` >= filters.from && `${key}-01` <= filters.to)
+  return months
+    .flatMap((key, index) =>
+      people.map((person) => {
         const random = seeded(person.user_id * 17 + Number(key.slice(5, 7)) * 389)
-        if (random() > 0.7) bonuses += Math.round(random() * 5 + 1) * 100
-        if (person.user_id === 5 && index > 0) deductions += 400
-        if (random() > 0.92) deductions += person.basic_salary / 30
-      })
-      const basic = person.basic_salary * months.length
-      return {
-        employee: nameOf(person),
-        department: departmentOf(person),
-        months: months.length,
-        basic: round2(basic),
-        bonuses: round2(bonuses),
-        deductions: round2(deductions),
-        net: round2(basic + bonuses - deductions),
-      }
-    })
-    .filter((row) => row.months > 0)
+        const bonuses = random() > 0.7 ? Math.round(random() * 5 + 1) * 100 : 0
+        const loanPortion = person.user_id === 5 && index > 0 ? 400 : 0
+        const deductions = loanPortion + (random() > 0.92 ? person.basic_salary / 30 : 0)
+        return {
+          employee: nameOf(person),
+          department: departmentOf(person),
+          salaryMonth: key,
+          basicSalary: person.basic_salary,
+          bonuses,
+          deductions: round2(deductions),
+          loanPortion,
+          netSalary: round2(person.basic_salary + bonuses - deductions),
+        }
+      }),
+    )
+    .sort((a, b) => b.salaryMonth.localeCompare(a.salaryMonth))
 }
 
 function performanceRows(people: MockPerson[]): PerformanceRow[] {
