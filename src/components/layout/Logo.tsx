@@ -9,8 +9,14 @@ interface LogoProps {
 
 export function Logo({ to = '/', className }: LogoProps) {
   return (
-    <Link to={to} className={cn('block shrink-0 overflow-hidden rounded-xl bg-white px-2 py-1 shadow-sm', className)}>
-      <img src={brand.logo} alt={brand.fullName} width={brand.logoWidth} height={brand.logoHeight} className="h-16 w-auto" />
+    <Link to={to} className={cn('block shrink-0', className)}>
+      <img
+        src={brand.logoTransparent}
+        alt={brand.fullName}
+        width={brand.logoTransparentWidth}
+        height={brand.logoTransparentHeight}
+        className="h-14 w-auto"
+      />
     </Link>
   )
 }

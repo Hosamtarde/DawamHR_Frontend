@@ -41,6 +41,6 @@ test.each([
   const logo = document.querySelector('img')
   expect(document.title.startsWith(`${brand.name} | `)).toBe(true)
   expect(logo?.alt).toBe(brand.fullName)
-  expect(logo?.getAttribute('src')).toBe(brand.logo)
+  expect(logo?.getAttribute('src')).toBe(brand.logoTransparent)
   expect(document.body.textContent).toContain(`${new Date().getFullYear()} ${name}.`)
 })
